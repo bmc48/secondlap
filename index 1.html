@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Lap Challenge | Nürburgring Nordschleife</title>
+<meta name="description" content="One car, two laps on the Nordschleife. Lap one finds the limit, lap two counts. Post your time and see where you stand.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏁</text></svg>">
+<style>
+:root{
+  --bg:#fff; --panel:#f5f6f7; --line:#e3e5e8; --text:#111418; --mute:#5b6068;
+  --red:#e4000f; --yellow:#ffe000; --focus:#1a5fff;
+  --display:"Bahnschrift","DIN Condensed","Arial Narrow",Impact,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--body)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+
+.bar{display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:12px}
+.bar b{font-family:var(--display);font-size:1.15rem}
+.who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+h1{margin:0;font-size:0}
+h1 img{display:block;width:100%;height:auto}
+
+button{font:inherit;cursor:pointer;border-radius:8px;padding:10px 18px;border:1px solid var(--line);background:#fff;color:var(--text)}
+button:hover:not(:disabled){border-color:var(--mute)}
+.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.primary:hover:not(:disabled){background:#c4000d;border-color:#c4000d}
+
+.tabs{display:flex;gap:12px;margin:22px 0 14px;overflow-x:auto;padding-bottom:4px}
+.tab{flex:1 0 150px;height:84px;display:flex;align-items:center;justify-content:center;padding:10px;border-radius:14px}
+.tab img{max-width:82%;max-height:46px;width:auto;height:auto}
+.tab[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow)}
+.tab:disabled{opacity:.4;cursor:not-allowed}
+
+.modes{display:flex;gap:8px;margin:4px 0 2px}
+.modes button[aria-pressed=true]{background:var(--text);color:#fff;border-color:var(--text)}
+.link{background:none;border:0;padding:0;color:var(--text);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:12px 0}
+.stat{background:var(--panel);border-radius:10px;padding:12px;font-size:.85rem;color:var(--mute)}
+.stat b{display:block;font-family:var(--display);font-size:1.6rem;color:var(--text)}
+.meter{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 2px}
+.meter i{display:block;height:100%;background:var(--red)}
+#dProf{width:min(680px,94vw);max-height:90vh;overflow:auto}
+#dProf h3{font-family:var(--display);font-size:1.2rem;margin:18px 0 4px}
+.filters{display:flex;gap:12px;flex-wrap:wrap;padding:6px 0 14px}
+.filters div{flex:1 1 260px}
+label{display:block;font-size:.9rem;color:var(--mute);margin-bottom:4px}
+select,input[type=text],input[type=url]{width:100%;font:inherit;color:var(--text);background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 14px}
+.filters select{font-size:1.15rem}
+
+.scroll{overflow-x:auto}
+.board{width:100%;border-collapse:collapse}
+.board th{text-align:left;font-weight:500;color:var(--mute);font-size:.9rem;padding:8px 10px;border-bottom:2px solid var(--text)}
+.board td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.board tr:nth-child(even) td{background:var(--panel)}
+.pos{font-family:var(--display);font-size:1.3rem;width:3.2rem}
+.time{font-family:var(--display);font-size:1.4rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.time a{color:var(--red);text-decoration:none}
+.sub{display:block;color:var(--mute);font-size:.85rem}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:.8rem;color:var(--mute)}
+.tag.off{border-color:#c98a3a;color:#8a5200}
+.empty{padding:40px 10px;color:var(--mute)}
+
+.rules{margin:44px 0;padding:24px;background:var(--panel);border-left:6px solid var(--red);border-radius:0 8px 8px 0}
+.rules h2{margin:0 0 8px;font-family:var(--display);font-size:1.6rem}
+.rules ul{margin:8px 0 0;padding-left:20px;color:var(--mute);max-width:70ch}
+footer{padding:20px 0 40px;color:var(--mute);font-size:.9rem}
+
+dialog{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:14px;padding:24px;width:min(520px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h2{margin:0 0 14px;font-family:var(--display);font-size:1.6rem}
+.f{margin-bottom:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.checks{display:flex;gap:16px;flex-wrap:wrap}
+.checks label{display:flex;align-items:center;gap:6px;color:var(--text);margin:0}
+.msg{min-height:1.4em;color:#b00020;margin:8px 0}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+.hint{font-size:.85rem;color:var(--mute);margin-top:4px}
+.hidden{display:none}
+@media (max-width:640px){.col-hide{display:none}.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <b>secondlap.racing</b>
+    <div class="who"><button class="primary" id="btnSubmit">Post your time</button><span id="who"></span></div>
+  </div>
+
+  <header><h1><img src="banner.jpg" width="2400" height="1368" alt="Second Lap Challenge. Nürburgring Nordschleife."></h1></header>
+
+  <main>
+    <div class="tabs" id="tabs" role="group" aria-label="Game"></div>
+
+    <div class="modes" id="modes" role="group" aria-label="Leaderboard type">
+      <button data-mode="second" aria-pressed="true">Second lap</button>
+      <button data-mode="valid" aria-pressed="false">Best valid lap</button>
+    </div>
+    <p class="hint" id="modeNote">Lap 2 counts, even if you ended up in the grass.</p>
+
+    <div class="filters">
+      <div><label for="fCar">Car</label><select id="fCar"><option value="">All cars (overall)</option></select></div>
+      <div><label for="fPlat">Platform</label><select id="fPlat"><option value="">PC + consoles</option></select></div>
+    </div>
+    <div class="scroll"><div id="lb" class="empty">Loading times…</div></div>
+
+    <section class="rules">
+      <h2>How the times are set</h2>
+      <ul><!-- EDIT: write your exact standard here -->
+        <li>Nordschleife only. Lap 1 is for finding the limit and is not recorded.</li>
+        <li>Lap 2 is the one you post, off-track or not.</li>
+        <li>Stock car, default setup, same conditions for everyone.</li>
+        <li>Nobody checks, so be honest. A video link gets a ▶ next to your time.</li>
+      </ul>
+    </section>
+  </main>
+  <footer>Free and just for fun. No prizes, no fees. Game names and logos belong to their owners.</footer>
+</div>
+
+<dialog id="dLogin">
+  <h2>Log in</h2>
+  <p class="hint" style="margin-bottom:14px">You need an account to post a time. Browsing is open to everyone.</p>
+  <div class="actions" style="justify-content:flex-start;flex-wrap:wrap">
+    <button class="primary" data-provider="discord">Continue with Discord</button>
+  </div>
+  <div class="msg" id="loginMsg" role="alert"></div>
+  <div class="actions"><button data-close>Close</button></div>
+</dialog>
+
+<dialog id="dProfile">
+  <h2>Choose your name</h2>
+  <form id="fProfile">
+    <div class="f"><label for="pNick">Nickname (3 to 24 characters)</label><input type="text" id="pNick" minlength="3" maxlength="24" required></div>
+    <div class="f"><label for="pCountry">Country</label><select id="pCountry" required></select></div>
+    <div class="msg" id="profMsg" role="alert"></div>
+    <div class="actions"><button type="button" data-close>Later</button><button class="primary">Save profile</button></div>
+  </form>
+</dialog>
+
+<dialog id="dSubmit">
+  <h2>Post your time</h2>
+  <form id="fSubmit">
+    <div class="row2">
+      <div class="f"><label for="sPlat">Platform</label><select id="sPlat" required></select></div>
+      <div class="f"><label for="sCar">Car</label><select id="sCar" required></select></div>
+    </div>
+    <div id="newCar" class="hidden">
+      <div class="f"><label for="sNewName">New car name (brand, model, version)</label><input type="text" id="sNewName" maxlength="60" placeholder="Volkswagen Golf V GTI"></div>
+      <div class="checks f"><label><input type="checkbox" id="sMod"> This car is a mod</label></div>
+    </div>
+    <div class="row2">
+      <div class="f"><label for="sTime">Lap 2 time (m:ss.mmm)</label><input type="text" id="sTime" placeholder="7:21.345" inputmode="decimal"></div>
+      <div class="f"><label for="sValid">Best valid lap (optional)</label><input type="text" id="sValid" placeholder="7:34.120" inputmode="decimal"></div>
+    </div>
+    <p class="hint" style="margin:-4px 0 12px">Fill in one or both. Valid means no off-track and no cuts.</p>
+    <div class="f"><label for="sValidVid">Video of your valid lap (required with a valid time)</label><input type="url" id="sValidVid" placeholder="https://youtube.com/..."></div>
+    <div class="f"><label for="sCtrl">Controller</label>
+      <select id="sCtrl" required>
+        <option value="wheel_dd">Wheel, direct drive</option>
+        <option value="wheel_belt">Wheel, belt</option>
+        <option value="wheel_gear">Wheel, gear</option>
+        <option value="gamepad">Gamepad</option>
+        <option value="keyboard">Keyboard</option>
+      </select></div>
+    <div class="f"><label for="sWheel">Wheel or pad model (optional)</label><input type="text" id="sWheel" maxlength="60" placeholder="Fanatec DD Pro"></div>
+    <div class="checks f">
+      <label><input type="checkbox" id="sAbs"> ABS on</label>
+      <label><input type="checkbox" id="sTc"> Traction control on</label>
+      <label><input type="checkbox" id="sSc"> Stability control on</label>
+    </div>
+    <div class="checks f"><label><input type="checkbox" id="sStd" checked> I followed the standard (stock car, default setup)</label></div>
+    <div class="f"><label for="sVid">Video of your lap 2 (optional, https only)</label><input type="url" id="sVid" placeholder="https://youtube.com/..."></div>
+    <div class="msg" id="subMsg" role="alert"></div>
+    <div class="actions"><button type="button" data-close>Cancel</button><button class="primary">Post time</button></div>
+  </form>
+</dialog>
+
+<dialog id="dProf">
+  <h2 id="profTitle"></h2>
+  <div id="profBody"></div>
+  <div class="actions"><button data-close>Close</button></div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const sb = supabase.createClient('https://spcvxrdazjruljbwfbay.supabase.co','sb_publishable_07wLZzuFwr3ean7__eS4Qw_z1-4-Uoj');
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MIN_DRIVERS = 3; // a car needs this many drivers before gaps are shown
+const S = { rec:{}, mode:'second', games:[], layouts:[], game:null, layout:null, platforms:[], cars:[], user:null, profile:null };
+const TABS = [['ac','Assetto Corsa','logo-ac.png'],['acc','Assetto Corsa Competizione','logo-acc.png'],['ace','Assetto Corsa EVO','logo-ace.png'],['gt7','Gran Turismo','logo-gt.png'],['iracing','iRacing','logo-iracing.png']];
+const CTRL = { wheel_dd:'Direct drive wheel', wheel_belt:'Belt wheel', wheel_gear:'Gear wheel', gamepad:'Gamepad', keyboard:'Keyboard' };
+const CODES = 'AL AT BE BG BA BY CH CY CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LT LU LV MD ME MK MT NL NO PL PT RO RS RU SE SI SK TR UA XK US CA MX BR AR CL CO PE VE UY AU NZ JP KR CN IN ID MY PH SG TH VN ZA EG MA NG KE IL AE SA QA'.split(' ');
+
+const fmt = ms => `${Math.floor(ms/60000)}:${String(Math.floor(ms%60000/1000)).padStart(2,'0')}.${String(ms%1000).padStart(3,'0')}`;
+function parseTime(t){
+  const m = /^(\d{1,2}):(\d{2})\.(\d{1,3})$/.exec(t.trim());
+  if(!m || +m[2] > 59) return null;
+  return +m[1]*60000 + +m[2]*1000 + +m[3].padEnd(3,'0');
+}
+const safeUrl = u => { try{ const x = new URL(u); return x.protocol==='https:' ? x.href : null }catch{ return null } };
+const countryName = c => { try{ return new Intl.DisplayNames(['en'],{type:'region'}).of(c) }catch{ return c } };
+
+async function init(){
+  const [g,p,l] = await Promise.all([
+    sb.from('games').select('*').order('id'),
+    sb.from('platforms').select('*').order('id'),
+    sb.from('layouts').select('*')
+  ]);
+  if(g.error || p.error || l.error){ $('#lb').textContent = 'Could not load data. Refresh the page in a minute.'; return }
+  S.games = g.data; S.platforms = p.data; S.layouts = l.data;
+  $('#tabs').innerHTML = TABS.map(([s,n,f]) => {
+    const on = S.games.some(x => x.slug === s);
+    return `<button class="tab" data-g="${s}" aria-pressed="false" ${on?'':'disabled'} title="${esc(n)}${on?'':' (coming soon)'}"><img src="${f}" alt="${esc(n)}"></button>`;
+  }).join('');
+  const opts = S.platforms.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+  $('#fPlat').insertAdjacentHTML('beforeend', opts);
+  $('#sPlat').innerHTML = opts;
+  $('#pCountry').innerHTML = '<option value="">Select…</option>' + CODES.map(c => [c, countryName(c)]).sort((a,b)=>a[1].localeCompare(b[1])).map(([c,n]) => `<option value="${c}">${esc(n)}</option>`).join('');
+  await setGame('ac');
+  await refreshUser();
+  if(location.hash.startsWith('#@')) openProfile(decodeURIComponent(location.hash.slice(2)));
+}
+
+async function setGame(slug){
+  const g = S.games.find(x => x.slug === slug);
+  if(!g) return;
+  S.game = g; S.layout = S.layouts.find(x => x.game_id === g.id);
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === slug));
+  $('#fCar').value = '';
+  await loadCars(); await loadRecords(); await loadBoard();
+}
+
+async function loadRecords(){
+  const { data } = await sb.from('car_records').select('*').eq('game_id', S.game.id);
+  S.rec = {}; (data || []).forEach(x => S.rec[x.car_id] = x);
+}
+function gapPct(r){
+  const rec = S.rec[r.car_id];
+  if(!rec || !r.standard_followed) return null;
+  const valid = S.mode === 'valid';
+  const best = valid ? rec.best_valid_ms : rec.best_second_ms, n = valid ? rec.drivers_valid : rec.drivers_second;
+  if(!best || n < MIN_DRIVERS) return null;
+  return (r.time_ms / best - 1) * 100;
+}
+const pct = g => (g >= 0 ? '+' : '') + g.toFixed(2) + '%';
+
+async function openProfile(nick){
+  const d = $('#dProf'), body = $('#profBody');
+  $('#profTitle').textContent = nick; body.textContent = 'Loading…';
+  if(!d.open) d.showModal();
+  history.replaceState(null, '', '#@' + encodeURIComponent(nick));
+  const { data, error } = await sb.from(S.mode === 'valid' ? 'leaderboard_valid' : 'leaderboard').select('*').eq('game_id', S.game.id).eq('nickname', nick);
+  if(error){ body.textContent = 'Could not load this profile.'; return }
+  if(!data.length){ body.textContent = 'No times here yet.'; return }
+  const best = {};
+  data.forEach(r => { if(!best[r.car_id] || r.time_ms < best[r.car_id].time_ms) best[r.car_id] = r });
+  const rows = Object.values(best).map(r => ({ r, car: S.cars.find(c => c.id === r.car_id) || { name:'Unknown car', class:null, is_official:false }, gap: gapPct(r) }));
+  const gapped = rows.filter(x => x.gap != null).sort((a,b) => a.gap - b.gap);
+  const total = S.cars.filter(c => c.is_official).length;
+  const done = rows.filter(x => x.car.is_official).length;
+  let h = `<p class="sub">${esc(data[0].country)} · ${S.mode === 'valid' ? 'valid laps' : 'second laps'} · ${esc(S.game.name)}</p>`;
+  h += `<div class="stats"><div class="stat"><b>${rows.length}</b>cars driven</div>`;
+  if(gapped.length){
+    const g = gapped.map(x => x.gap), mean = g.reduce((a,b) => a+b, 0) / g.length;
+    const mid = Math.floor(g.length/2), median = g.length % 2 ? g[mid] : (g[mid-1] + g[mid]) / 2;
+    h += `<div class="stat"><b>${pct(median)}</b>median gap</div><div class="stat"><b>${pct(mean)}</b>average gap</div>`;
+  }
+  h += '</div>';
+  if(total) h += `<div class="meter"><i style="width:${Math.round(done/total*100)}%"></i></div><span class="sub">${done} of ${total} official cars</span>`;
+  if(!gapped.length){
+    h += `<p class="hint" style="margin-top:14px">Gaps show up once a car has at least ${MIN_DRIVERS} drivers.</p>`;
+  } else {
+    const a = gapped[0], z = gapped[gapped.length-1];
+    h += `<h3>Closest and furthest from the record</h3><p>${esc(a.car.name)} <b>${pct(a.gap)}</b><br>${esc(z.car.name)} <b>${pct(z.gap)}</b></p>`;
+    const by = {};
+    gapped.forEach(x => { const k = x.car.class || 'Other'; (by[k] = by[k] || []).push(x.gap) });
+    const cls = Object.entries(by).map(([k,v]) => [k, v.reduce((a,b) => a+b, 0)/v.length, v.length]).sort((a,b) => b[1] - a[1]);
+    const hard = cls.find(c => c[2] >= 2);
+    h += `<h3>By car class</h3>` + (hard ? `<p>Hardest so far: <b>${esc(hard[0])}</b> (${pct(hard[1])} on average)</p>` : '<p class="hint">Need 2 or more cars in a class to call it.</p>');
+    h += `<table class="board"><thead><tr><th>Class</th><th>Cars</th><th>Avg gap</th></tr></thead><tbody>` + cls.map(c => `<tr><td>${esc(c[0])}</td><td>${c[2]}</td><td>${pct(c[1])}</td></tr>`).join('') + '</tbody></table>';
+  }
+  h += `<h3>All cars</h3><div class="scroll"><table class="board"><thead><tr><th>Car</th><th>Time</th><th>Gap</th></tr></thead><tbody>` +
+    rows.sort((a,b) => (a.gap ?? 999) - (b.gap ?? 999)).map(x => `<tr><td>${esc(x.car.name)}</td><td class="time">${fmt(x.r.time_ms)}</td><td>${x.gap == null ? '—' : pct(x.gap)}</td></tr>`).join('') + '</tbody></table></div>';
+  body.innerHTML = h;
+}
+
+function setMode(m){
+  S.mode = m;
+  document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  $('#modeNote').textContent = m === 'valid' ? 'Best lap with no off-track and no cuts. Your own honest call.' : 'Lap 2 counts, even if you ended up in the grass.';
+  if(S.game) loadBoard();
+}
+
+async function loadCars(){
+  const { data } = await sb.from('cars').select('id,name,is_official,is_mod,class').eq('game_id', S.game.id).order('name');
+  S.cars = data || [];
+  const cur = $('#fCar').value;
+  $('#fCar').innerHTML = '<option value="">All cars (overall)</option>' + S.cars.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  $('#fCar').value = cur;
+  fillSubmitCars();
+}
+
+async function loadBoard(){
+  let q = sb.from(S.mode === 'valid' ? 'leaderboard_valid' : 'leaderboard').select('*').eq('game_id', S.game.id).order('time_ms',{ascending:true}).limit(300);
+  if($('#fCar').value) q = q.eq('car_id', $('#fCar').value);
+  if($('#fPlat').value) q = q.eq('platform_id', $('#fPlat').value);
+  const { data, error } = await q;
+  const box = $('#lb');
+  if(error){ box.className='empty'; box.textContent='Could not load times.'; return }
+  if(!data.length){ box.className='empty'; box.textContent='No times here yet. Be the first one to post.'; return }
+  const car = id => S.cars.find(c => c.id === id) || {name:'Unknown car'};
+  const plat = id => (S.platforms.find(p => p.id === id) || {name:''}).name;
+  box.className = '';
+  box.innerHTML = `<table class="board"><thead><tr><th>#</th><th>Driver</th><th>Car</th><th>Time</th><th class="col-hide">Setup</th></tr></thead><tbody>` +
+    data.map((r,i) => {
+      const c = car(r.car_id), vid = safeUrl(r.video_url);
+      const aids = [r.abs && 'ABS', r.tc && 'TC', r.stability && 'SC'].filter(Boolean);
+      const g = gapPct(r), gTxt = g == null ? '' : (g < 0.005 ? '<span class="sub">Record</span>' : `<span class="sub">${pct(g)} to record</span>`);
+      return `<tr>
+        <td class="pos">${i+1}</td>
+        <td><button class="link" data-nick="${esc(r.nickname)}">${esc(r.nickname)}</button><span class="sub">${esc(r.country)}</span></td>
+        <td>${esc(c.name)}${c.is_mod ? ' <span class="tag off">mod</span>' : ''}<span class="sub">${esc(plat(r.platform_id))}</span></td>
+        <td class="time">${fmt(r.time_ms)}${vid ? ` <a href="${esc(vid)}" target="_blank" rel="noopener noreferrer" title="Watch the lap" aria-label="Watch the lap">${S.mode === 'valid' ? '▶ Watch' : '▶'}</a>` : ''}${gTxt}</td>
+        <td class="col-hide">${esc(CTRL[r.controller] || r.controller)}${r.wheel_model ? ' · ' + esc(r.wheel_model) : ''}
+          <span class="sub">${aids.length ? esc(aids.join(' ')) + ' on' : 'No assists'}${r.standard_followed ? '' : ' · <span class="tag off">non-standard</span>'}</span></td>
+      </tr>`;
+    }).join('') + '</tbody></table>';
+}
+
+async function refreshUser(){
+  const { data:{ session } } = await sb.auth.getSession();
+  S.user = session ? session.user : null; S.profile = null;
+  if(S.user){
+    const { data } = await sb.from('profiles').select('*').eq('id', S.user.id).maybeSingle();
+    S.profile = data;
+  }
+  const who = $('#who');
+  if(!S.user) who.innerHTML = '<button id="btnLogin">Log in</button>';
+  else who.innerHTML = `${S.profile ? `<button class="link" data-nick="${esc(S.profile.nickname)}">${esc(S.profile.nickname)}</button>` : '<span>No nickname yet</span>'} <button id="btnLogout">Log out</button>`;
+  if(S.user && !S.profile && !sessionStorage.getItem('profAsked')){ sessionStorage.setItem('profAsked','1'); $('#dProfile').showModal() }
+}
+sb.auth.onAuthStateChange(() => setTimeout(refreshUser, 0));
+
+document.addEventListener('click', async e => {
+  const t = e.target;
+  const tab = t.closest('.tab');
+  if(tab && !tab.disabled){ setGame(tab.dataset.g); return }
+  const mb = t.closest('#modes button');
+  if(mb){ setMode(mb.dataset.mode); return }
+  const nb = t.closest('[data-nick]');
+  if(nb){ openProfile(nb.dataset.nick); return }
+  if(t.id === 'btnLogin') $('#dLogin').showModal();
+  if(t.id === 'btnLogout'){ await sb.auth.signOut(); sessionStorage.removeItem('profAsked') }
+  if(t.dataset.close !== undefined) t.closest('dialog').close();
+  if(t.dataset.provider){
+    const { error } = await sb.auth.signInWithOAuth({ provider: t.dataset.provider, options:{ redirectTo: location.origin } });
+    if(error) $('#loginMsg').textContent = 'Login failed: ' + error.message;
+  }
+});
+
+$('#fProfile').addEventListener('submit', async e => {
+  e.preventDefault();
+  const nick = $('#pNick').value.trim(), country = $('#pCountry').value;
+  if(!country){ $('#profMsg').textContent = 'Pick your country.'; return }
+  const { error } = await sb.from('profiles').insert({ id: S.user.id, nickname: nick, country });
+  if(error){ $('#profMsg').textContent = error.code === '23505' ? 'That nickname is taken. Try another one.' : 'Could not save: ' + error.message; return }
+  $('#dProfile').close(); $('#profMsg').textContent = ''; refreshUser();
+});
+
+function fillSubmitCars(){
+  const isPC = (S.platforms.find(p => p.id === +$('#sPlat').value) || {}).slug === 'pc';
+  const canAdd = isPC || (S.game && S.game.slug !== 'ac');
+  const keep = $('#sCar').value;
+  $('#sCar').innerHTML = '<option value="">Select a car…</option>' +
+    S.cars.map(c => `<option value="${c.id}">${esc(c.name)}${c.is_mod ? ' (mod)' : ''}</option>`).join('') +
+    (canAdd ? '<option value="__new">+ My car is not listed</option>' : '');
+  if([...$('#sCar').options].some(o => o.value === keep)) $('#sCar').value = keep;
+  $('#newCar').classList.toggle('hidden', $('#sCar').value !== '__new');
+}
+$('#sPlat').addEventListener('change', fillSubmitCars);
+$('#sCar').addEventListener('change', () => $('#newCar').classList.toggle('hidden', $('#sCar').value !== '__new'));
+
+$('#btnSubmit').addEventListener('click', () => {
+  if(!S.user){ $('#dLogin').showModal(); return }
+  if(!S.profile){ $('#dProfile').showModal(); return }
+  $('#subMsg').textContent = ''; $('#dSubmit').showModal();
+});
+
+$('#fSubmit').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('#subMsg'); msg.textContent = '';
+  const tRaw = $('#sTime').value.trim(), vRaw = $('#sValid').value.trim();
+  if(!tRaw && !vRaw){ msg.textContent = 'Enter a lap 2 time, a valid lap time, or both.'; return }
+  const ok = x => x && x >= 300000 && x <= 1800000;
+  const ms = tRaw ? parseTime(tRaw) : null, vms = vRaw ? parseTime(vRaw) : null;
+  if((tRaw && !ok(ms)) || (vRaw && !ok(vms))){ msg.textContent = 'Times must look like 7:21.345 and be between 5:00.000 and 30:00.000.'; return }
+  const vvRaw = $('#sValidVid').value.trim(), vvid = vvRaw ? safeUrl(vvRaw) : null;
+  if(vRaw && !vvid){ msg.textContent = 'A valid lap needs a video link (https://) that shows the lap.'; return }
+  const vidRaw = $('#sVid').value.trim(), vid = vidRaw ? safeUrl(vidRaw) : null;
+  if(vidRaw && !vid){ msg.textContent = 'The video link must start with https://'; return }
+  let carId = $('#sCar').value;
+  if(!carId){ msg.textContent = 'Pick a car.'; return }
+  if(carId === '__new'){
+    const name = $('#sNewName').value.trim();
+    if(name.length < 3){ msg.textContent = 'Type the car name first.'; return }
+    const { data, error } = await sb.from('cars').insert({ game_id:S.game.id, name, is_official:false, is_mod:$('#sMod').checked, created_by:S.user.id }).select('id').single();
+    if(error){
+      const dup = S.cars.find(c => c.name.toLowerCase() === name.toLowerCase());
+      if(error.code === '23505' && dup) carId = dup.id;
+      else { msg.textContent = error.message.includes('Limita') ? 'You can add 5 new cars per day.' : 'Could not add the car: ' + error.message; return }
+    } else carId = data.id;
+  }
+  const { error } = await sb.from('submissions').insert({
+    user_id:S.user.id, game_id:S.game.id, layout_id:S.layout.id, platform_id:+$('#sPlat').value, car_id:+carId,
+    time_ms:ms, valid_time_ms:vms, controller:$('#sCtrl').value, wheel_model:$('#sWheel').value.trim() || null,
+    abs:$('#sAbs').checked, tc:$('#sTc').checked, stability:$('#sSc').checked,
+    standard_followed:$('#sStd').checked, video_url:vid, valid_video_url: vRaw ? vvid : null
+  });
+  if(error){ msg.textContent = 'Could not post the time: ' + error.message; return }
+  $('#dSubmit').close(); $('#fSubmit').reset(); await loadCars(); await loadRecords(); await loadBoard();
+});
+
+$('#fCar').addEventListener('change', loadBoard);
+$('#fPlat').addEventListener('change', loadBoard);
+$('#dProf').addEventListener('close', () => history.replaceState(null, '', location.pathname));
+init();
+</script>
+</body>
+</html>
