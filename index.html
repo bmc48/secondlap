@@ -48,6 +48,7 @@ button:hover:not(:disabled){border-color:var(--mute)}
 .meter i{display:block;height:100%;background:var(--red)}
 #dProf{width:min(680px,94vw);max-height:90vh;overflow:auto}
 #dProf h3{font-family:var(--display);font-size:1.2rem;margin:18px 0 4px}
+.board tfoot td{border-top:2px solid var(--text);border-bottom:0;padding-top:12px}
 .filters{display:flex;gap:12px;flex-wrap:wrap;padding:6px 0 14px}
 .filters div{flex:1 1 260px}
 label{display:block;font-size:.9rem;color:var(--mute);margin-bottom:4px}
@@ -192,7 +193,7 @@ dialog h2{margin:0 0 14px;font-family:var(--display);font-size:1.6rem}
 const sb = supabase.createClient('https://spcvxrdazjruljbwfbay.supabase.co','sb_publishable_07wLZzuFwr3ean7__eS4Qw_z1-4-Uoj');
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MIN_DRIVERS = 3; // a car needs this many drivers before gaps are shown
+const MIN_DRIVERS = 2; // a car needs this many drivers before gaps are shown
 const S = { rec:{}, mode:'second', games:[], layouts:[], game:null, layout:null, platforms:[], cars:[], user:null, profile:null };
 const TABS = [['ac','Assetto Corsa','logo-ac.png'],['acc','Assetto Corsa Competizione','logo-acc.png'],['ace','Assetto Corsa EVO','logo-ace.png'],['gt7','Gran Turismo','logo-gt.png'],['iracing','iRacing','logo-iracing.png']];
 const CTRL = { wheel_dd:'Direct drive wheel', wheel_belt:'Belt wheel', wheel_gear:'Gear wheel', gamepad:'Gamepad', keyboard:'Keyboard' };
@@ -286,8 +287,8 @@ async function openProfile(nick){
     h += `<h3>By car class</h3>` + (hard ? `<p>Hardest so far: <b>${esc(hard[0])}</b> (${pct(hard[1])} on average)</p>` : '<p class="hint">Need 2 or more cars in a class to call it.</p>');
     h += `<table class="board"><thead><tr><th>Class</th><th>Cars</th><th>Avg gap</th></tr></thead><tbody>` + cls.map(c => `<tr><td>${esc(c[0])}</td><td>${c[2]}</td><td>${pct(c[1])}</td></tr>`).join('') + '</tbody></table>';
   }
-  h += `<h3>All cars</h3><div class="scroll"><table class="board"><thead><tr><th>Car</th><th>Time</th><th>Gap</th></tr></thead><tbody>` +
-    rows.sort((a,b) => (a.gap ?? 999) - (b.gap ?? 999)).map(x => `<tr><td>${esc(x.car.name)}</td><td class="time">${fmt(x.r.time_ms)}</td><td>${x.gap == null ? '—' : pct(x.gap)}</td></tr>`).join('') + '</tbody></table></div>';
+  h += `<h3>All cars</h3><p class="hint">Closest to the record first. The cars at the bottom are the ones that give you trouble.</p><div class="scroll"><table class="board"><thead><tr><th>Car</th><th>Time</th><th>Gap</th></tr></thead><tbody>` +
+    rows.sort((a,b) => (a.gap ?? 999) - (b.gap ?? 999)).map(x => `<tr><td>${esc(x.car.name)}</td><td class="time">${fmt(x.r.time_ms)}</td><td>${x.gap == null ? '—' : pct(x.gap)}</td></tr>`).join('') + '</tbody>' + (gapped.length ? `<tfoot><tr><td><b>Average gap</b></td><td></td><td><b>${pct(gapped.reduce((a, x) => a + x.gap, 0) / gapped.length)}</b></td></tr></tfoot>` : '') + '</table></div>';
   body.innerHTML = h;
 }
 
